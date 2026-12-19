@@ -54,7 +54,7 @@ ssh jerry@192.168.0.105
 Visit https://192.168.0.105 <br>
 Input credentials: <br>
 Username: `admin` <br>
-Password: `6ZW2sNd60stwnDc46WA+?m3sakKLx84t`
+Password: `admin12345678910`
 
 
 
@@ -407,32 +407,154 @@ Primary Group ID:	513
 		'Normal Account' - Enabled
 ```
 
-We can see group id 513(Domain Users. For local accounts this RID means Users) – for domain and local users
+We can see group id 513 (Domain Users. For local accounts this RID means Users) – for domain and local users
 
 Let's examine these attributes in detail:
-'Normal Account' - Enabled  - a new standard user account was created 
-Account Disabled - The account was created in a disabled state (common for staging by admins, or by attackers preparing a dormant persistence account).
-'Password Not Required' - Enabled  - High-risk flag. It bypasses password policy requirements and may allow an empty password if enabled by local policy
-Our goal must be to determine if this is a potential compromised device or false positive. 
+<br>
+
+`Normal Account` - Enabled  - a new standard user account was created<br>
+`Account Disabled` - The account was created in a disabled state (common for staging by admins, or by attackers preparing a dormant persistence account).<br>
+`Password Not Required` - Enabled  - High-risk flag. It bypasses password policy requirements and may allow an empty password if enabled by local policy <br>
+Our goal must be to determine if this is a potential compromised device or false positive. <br>
+
+<img width="1917" height="1027" alt="query 4720" src="https://github.com/user-attachments/assets/54714937-d9d7-43a7-80ac-461853edfd47" />
+
+
+<br>
+
+
+<br>
 Key Fields to Check:
-SubjectUserName / SubjectDomainName (who created it)
 
-TargetUserName (the newly created account)
+`SubjectUserName` / `SubjectDomainName` (who created it)
 
-Timestamp & agent.name (host where it occurred and when it happened)
+`TargetUserName` (the newly created account)
+
+`Timestamp & agent.name` (host where it occurred and when it happened)
 
 Next step would be verify follow-up Indicators of Compromise:
-4722 (Account Enabled) – was it activated shortly after?
+<br><br>
+**4722** (Account Enabled) – was it activated shortly after?
 
-4738 (Account Changed) – were flags or passwords modified?
+**4738** (Account Changed) – were flags or passwords modified?
 
-4728 / 4732 / 4756 – was it added to privileged groups (e.g., Administrators, Domain Admins, RDP)?
+**4728** / **4732** / **4756** – was it added to privileged groups (e.g., Administrators, Domain Admins, RDP)?
 
-4624 / 4625 – any subsequent logon attempts using the new account?
+**4624** / **4625** – any subsequent logon attempts using the new account?
 
 If we confirm , that this is an unauthorized creation , we will treat it as potential persistence attempt and we have to keep the account disabled
 Then investigate the creator account and how he got access to the system.
 
 
+## EventID: 4624 <br> 
+Successful Logon
 
+Security Event ID 4624 is essential for any SOC analyst. Reviewing logon events daily allows you to spot anomalies, track how users and services authenticate, and quickly distinguish between legitimate OS activity (like SYSTEM / Logon Type 5) and potential threats like unauthorized RDP (Type 10) or network logons (Type 3).
+
+```xml
+
+"An account was successfully logged on.
+
+Subject:
+	Security ID:		S-1-5-18
+	Account Name:		DESKTOP-VC93UCH$
+	Account Domain:		WORKGROUP
+	Logon ID:		0x3E7
+
+Logon Information:
+	Logon Type:		2
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		No
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		S-1-5-21-3446442897-2796863146-1055620432-1001
+	Account Name:		banan
+	Account Domain:		DESKTOP-VC93UCH
+	Logon ID:		0x3F8C25
+	Linked Logon ID:		0x3F8BEF
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+```
+
+<br> 
+
+In this case we have a Logon type 2 , which is interactive (logon on keyboard and screen of system).
+
+<br> <br> 
+<img width="1917" height="1027" alt="4624 wazuh " src="https://github.com/user-attachments/assets/b01de2a1-5b81-4720-93e4-1f609d287284" />
+
+
+## EventID: 4732 <br>
+
+
+Event ID 4732 (Member added to a security-enabled local group) is critical to monitor because it directly indicates potential privilege escalation or persistence. 
+Adding an account to high-privilege local groups such as Administrators or Remote Desktop Users can grant full host control or remote access
+
+```xml
+
+"A member was added to a security-enabled local group.
+
+Subject:
+	Security ID:		S-1-5-21-3446442897-2796863146-1055620432-1001
+	Account Name:		banan
+	Account Domain:		DESKTOP-VC93UCH
+	Logon ID:		0x108A70
+
+Member:
+	Security ID:		S-1-5-21-3446442897-2796863146-1055620432-1002
+	Account Name:		-
+
+Group:
+	Security ID:		S-1-5-32-545
+	Group Name:		Users
+	Group Domain:		Builtin
+
+
+```
+
+<img width="1917" height="1032" alt="4732 wazuh" src="https://github.com/user-attachments/assets/52fad959-310d-463e-8d2d-ceace6289054" />
+
+
+## UBUNTU SSH <br>
+
+1.Try connect via ssh , but with invalid user `suspiciousaccount` <br>
+2.Open PowerShell. <br>
+Type: `ssh suspiciousaccount@192.168.0.107`
+<br>
+3.We get output: Permission denied. <br>
+4.After 3 attempts = connection reset <br>
+
+<img width="1024" height="768" alt="suspiciousaccount ssh" src="https://github.com/user-attachments/assets/5d3f38e0-f4e4-4c5d-9f1a-dd2d777d389b" />
+
+
+5.Take a look into Wazuh.  <br>
+6.We type `suspiciousaccount` in searchbar. <br>
+7.Extend the first log and take a look at full log: <br>
+
+```xml
+full_log
+Dec 17 23:49:50 ybuntu sshd[2460]: Failed password for invalid user suspiciousaccount from 192.168.0.109 port 50363 ssh2
+
+it shows us a failed password. Someone trying to connect to our account.
+
+
+full_log
+Dec 17 23:50:21 ybuntu sshd[2460]: Connection reset by invalid user suspiciousaccount 192.168.0.109 port 50363 [preauth]
+It tells us that after the 3 attempts -> connection reset 
+
+Successful login:
+We enter the query-> jerry AND accepted 
+full_log
+Dec 17 23:58:13 ybuntu sshd[3861]: Accepted password for jerry from 192.168.0.109 port 50888 ssh2
+
+```
+
+
+<img width="1917" height="1030" alt="suspiciousaccount wazuh" src="https://github.com/user-attachments/assets/c7bed82a-2d5a-441f-b774-909cec77ae96" />
+<img width="1917" height="1030" alt="jerry accepted password wazuh" src="https://github.com/user-attachments/assets/2a419ccf-a378-4ed3-bfe3-45af091f43f5" />
 
