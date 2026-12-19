@@ -99,6 +99,82 @@ Password: `6ZW2sNd60stwnDc46WA+?m3sakKLx84t`
 
 
 <img width="1917" height="1077" alt="enable archvies 4" src="https://github.com/user-attachments/assets/da1a92a2-cea6-4431-af75-dc000e2eb873" /> 
+<br><br>
+
 
 **7. Create an index pattern for archives :** <br>
+ 1.Navigate to Dashboards management /index patterns/ Create index pattern <br>
+ 2. Input index pattern name: `wazuh-archives*` <br>
+ 3. Select primary time field - `Timestamp` <br>
+ 4. Click **Create index pattern** <br>
+ 5. Now you should see wazuh-archives* and see some events finally <br><br><br>
+ 
+ <img width="1915" height="1027" alt="index pattern 2" src="https://github.com/user-attachments/assets/553236f3-526a-4860-9a72-ac658c1f889d" />
+<br><br><br>
+
+
+
+
+<img width="1917" height="1026" alt="index pattern 3" src="https://github.com/user-attachments/assets/27d856f7-07e1-4003-8da8-1f000ed656e0" />
+
+
+## Step 2: Installing Wazuh agent on Windows 10
+1. Download Windows 10.iso
+2. Install Windows 10 Virtual machine in VmWare.
+3. Connect to Windows 10 VM via RDP from your host.
+   
+
+
+
+
+
+
+<img width="1917" height="1077" alt="RDP WIN10" src="https://github.com/user-attachments/assets/98ef93dd-f22c-47e7-a476-4e293f72bd0b" /> <br><br>
+
+ 
+4.Open Wazuh dashboard -> Deploy new agent <br>
+5.Select Windows MSI 32/64 bits <br>
+6.Under the server address we want to put our wazuh server : 192.168.0.105 <br>
+7.Assign an agent name: jerry-windows <br>
+
+
+
+<br>
+<img width="1917" height="1027" alt="win agent 1" src="https://github.com/user-attachments/assets/aabdaa4e-90d0-481a-97a7-e164111d09a7" />
+<br><br>
+8.Run the following command to download and install the agent: <br>
+
+```bash
+Invoke-WebRequest -Uri https://packages.wazuh.com/4.x/windows/wazuh-agent-4.14.11-1.msi -OutFile $env:tmp\\wazuh-agent; msiexec.exe /i $env:tmp\\wazuh-agent /q WAZUH\_MANAGER='192.168.0.105' WAZUH\_AGENT\_NAME='jerry-windows' 
+```
+<br><br>
+
+Start the agent: 
+```bash
+NET START Wazuh
+```
+
+
+Wazuh service is starting.
+
+You can see a new agent in Wazuh dashboard.
+
+
+ <img width="1510" height="842" alt="WIN10 install agent" src="https://github.com/user-attachments/assets/72cfe6d3-e310-4f0e-a72d-99dfd38c5abf" />
+
+ <br><br>
+
+Start the agent: 
+```bash
+NET START Wazuh
+```
+
+
+Wazuh service is starting.
+
+You can see a new agent in Wazuh dashboard.
+
+
+## Step 2: Installing Wazuh agent on Linux 
+
 
