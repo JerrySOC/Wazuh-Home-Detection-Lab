@@ -175,6 +175,41 @@ Wazuh service is starting.
 You can see a new agent in Wazuh dashboard.
 
 
-## Step 2: Installing Wazuh agent on Linux 
+## Step 3: Installing Wazuh agent on Linux 
+1.Deploy new agent.
 
+2.Select Linux DEB amd64
+
+3.Server address remains the same.
+
+4.Agent name: jerry-linux
+
+5.Connect to Ubunut via ssh.
+
+6.Run the following command to download and install the agent:
+
+```bash
+wget https://packages.wazuh.com/4.x/apt/pool/main/w/wazuh-agent/wazuh-agent\_4.14.11-1\_amd64.deb \&\& sudo WAZUH\_MANAGER='192.168.0.105' WAZUH\_AGENT\_NAME='jerry-linux' dpkg -i ./wazuh-agent\_4.14.11-1\_amd64.deb
+```
+
+
+7.Open powershell as administrator and copy the command.
+
+Start the agent:
+```bash
+sudo systemctl daemon-reload
+```
+<br>
+
+```bash
+sudo systemctl enable wazuh-agent
+```
+<br>
+
+```bash
+sudo systemctl start wazuh-agent
+```
+<br>
+
+<img width="1917" height="1025" alt="wazuh dashboard agent 2" src="https://github.com/user-attachments/assets/0e62e18f-db00-401d-8559-972b319cc77c" />
 
