@@ -1,4 +1,4 @@
-# Wazuh-Home-Detection-Lab
+# Wazuh Home Detection Lab
 <br>
 
 ## Objective 
