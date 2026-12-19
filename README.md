@@ -213,3 +213,226 @@ sudo systemctl start wazuh-agent
 
 <img width="1917" height="1025" alt="wazuh dashboard agent 2" src="https://github.com/user-attachments/assets/0e62e18f-db00-401d-8559-972b319cc77c" />
 
+## Step 4: Installing Windows Sysmon
+
+**System Monitor** (Sysmon) by Microsoft Sysinternals provides this advanced telemetry. We will install Sysmon with a community configuration and forward its logs to Wazuh
+
+1.Go to https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon
+
+2.Download sysmon v15.3
+ 
+3.Go to https://github.com/olafhartong/sysmon-modular
+<br><br>
+<img width="1735" height="1015" alt="sysmon config" src="https://github.com/user-attachments/assets/65351a04-df9c-444f-9ac9-b6ec6eabc800" />
+
+<br>
+
+
+4.Download sysmonconfig.xml
+
+5.Extract folder Sysmon and move sysmonconfig.xml to this folder Sysmon.
+
+6.open powershell and input command:
+
+cd C:\\Users\\banan\\Downloads\\Sysmon 
+.\\Sysmon.exe -i .\\sysmonconfig.xml
+
+7.It is going to instruct to install Sysmon using this config file
+<br><br>
+
+<img width="1532" height="885" alt="sysmon complete" src="https://github.com/user-attachments/assets/f9f9553a-f41d-4381-97a9-b861cba7f98e" />
+<br>
+
+8.Open services and check if sysmon is installed. <br><br>
+
+<img width="1532" height="881" alt="checking sysmon if install" src="https://github.com/user-attachments/assets/33d48ff5-53c4-46a0-a1da-e1bfaf79ae91" />
+
+<br>
+
+You dont see any events sourcing from Sysmon yet. <br>
+We need to configure Wazuh settings to instruct the agent to push Sysmon data.<br>
+
+Open notepad and Open file **ossec.conf** which is located C:\Program Files (x86)\ossec-agent<br>
+If you dont see it, select All files in the right corner.
+
+
+This is a configuration of our agent.<br>
+We cannot see anything related with Sysmon.<br>
+Scroll down and find this setting :<br>
+
+
+<img width="1542" height="930" alt="changing sysmon v notepade" src="https://github.com/user-attachments/assets/9b0d9f06-fcba-455e-a452-ae712f9a8f45" />
+<br><br>
+
+```xml
+<!-- Log analysis -->
+<localfile>
+  <location>Application</location>
+  <log_format>eventchannel</log_format>
+</localfile>
+```
+<br>
+
+Now you have to find the path to Sysmon in order to modify it.<br>
+Open Event Viewer.<br>
+Open Apllications and services logs/Microsoft-Windows-Sysmon/Operational<br>
+Click on properties and copy Full Path: Microsoft-Windows-Sysmon/Operational<br>
+
+
+
+
+
+
+<img width="1542" height="930" alt="sysmon path v event vieweri" src="https://github.com/user-attachments/assets/765e2e44-0682-4dbf-832a-563f3baf7138" />
+<br><br>
+Modify it to this final version:
+
+
+```xml
+<!-- Log analysis -->
+<localfile>
+  <location> Microsoft-Windows-Sysmon/Operational</location>
+  <log_format>eventchannel</log_format>
+</localfile>
+```
+
+Click save and restart Wazuh agent.<br>
+This confirms that Sysmon data is now flowing into your Wazuh dashboard from your Windows Virutal Machine.
+
+## Step 5: Installing Linux Sysmon
+
+Go to https://github.com/microsoft/Sysmon-Linux/blob/main/INSTALL.md <br>
+Copy this commands: 
+
+```bash
+wget -q https://packages.microsoft.com/config/ubuntu/$(lsb_release -rs)/packages-microsoft-prod.deb -O packages-microsoft-prod.deb
+sudo dpkg -i packages-microsoft-prod.deb
+```
+<br>
+
+```bash
+sudo apt-get update 
+```
+
+```bash
+sudo apt-get install sysmonforlinux 
+```
+
+Download a Linux sysmon configuration file <br>
+
+```bash
+wget https://raw.githubusercontent.com/microsoft/MSTIC-Sysmon/refs/heads/main/linux/configs/collect-all.xml
+```
+
+Install the sysmon using command:
+
+```bash
+sudo sysmon -i collect -all.xml
+```
+
+Sysmon logs are going to be located in /var/log directory  under the Syslog
+
+## Step 6: Simulating Suspicious Activity to Test Endpoint Telemetry
+
+The objective here is to simulate basic post-exploitation/discovery commands (e.g., net user, net localgroup) on the endpoint to verify that Sysmon and Wazuh properly capture and alert on potential system breach activity.
+
+You can open cmd and write some commands:
+
+```xml
+net user - lists all users
+net local group - lists group
+net local group Administrators - lists all administrators
+net user guest /active:yes - turn on user guest
+net user guest Heslo123 - change password of guest to Heslo123
+net user student1 Heslo1234 /add -   add new user with password 
+net localgroup administrators student1 /add  - add student1 to Administrators
+```
+<img width="1532" height="897" alt="cmd prikazy vo Windowse telemetry" src="https://github.com/user-attachments/assets/828dcbe5-668e-4c5b-842c-6c499a3ee37b" />
+
+<br><br>
+Now we are going to check Wazuh dashboard if these events have shown up.<br>
+
+## EventID: 4726 <br>
+There is a log, that shows us proof of deleting user account.<br>
+
+A user account was deleted.<br>
+
+```xml
+Subject:
+	Security ID:		S-1-5-21-3446442897-2796863146-1055620432-1001
+	Account Name:		banan
+	Account Domain:		DESKTOP-VC93UCH
+	Logon ID:		0x108A70
+
+Target Account:
+	Security ID:		S-1-5-21-3446442897-2796863146-1055620432-1002
+	Account Name:		student1
+	Account Domain:		DESKTOP-VC93UCH
+```
+
+To summarize this, account banan under computer VC93UCH deleted the account student1 under computer VC93UCH
+
+
+<img width="1917" height="1027" alt="4726 - user account was deleted" src="https://github.com/user-attachments/assets/a5432390-f4a4-4ffd-87ec-0a3d1b797b89" />
+<br>
+
+## EventID: 4720 <br>
+Next we want to search if the user was created. We write a query:<br>
+
+```xml
+data.win.system.eventID:4720
+```
+
+"A user account was created."
+
+```xml
+Subject:
+	Security ID:		S-1-5-21-3446442897-2796863146-1055620432-1001
+	Account Name:		banan
+	Account Domain:		DESKTOP-VC93UCH
+	Logon ID:		0x108A70
+
+New Account:
+	Security ID:		S-1-5-21-3446442897-2796863146-1055620432-1002
+	Account Name:		student1
+	Account Domain:		DESKTOP-VC93UCH
+Attributes:
+Primary Group ID:	513
+	Allowed To Delegate To:	-
+	Old UAC Value:		0x0
+	New UAC Value:		0x15
+	User Account Control:	
+		Account Disabled
+		'Password Not Required' - Enabled
+		'Normal Account' - Enabled
+```
+
+We can see group id 513(Domain Users. For local accounts this RID means Users) – for domain and local users
+
+Let's examine these attributes in detail:
+'Normal Account' - Enabled  - a new standard user account was created 
+Account Disabled - The account was created in a disabled state (common for staging by admins, or by attackers preparing a dormant persistence account).
+'Password Not Required' - Enabled  - High-risk flag. It bypasses password policy requirements and may allow an empty password if enabled by local policy
+Our goal must be to determine if this is a potential compromised device or false positive. 
+Key Fields to Check:
+SubjectUserName / SubjectDomainName (who created it)
+
+TargetUserName (the newly created account)
+
+Timestamp & agent.name (host where it occurred and when it happened)
+
+Next step would be verify follow-up Indicators of Compromise:
+4722 (Account Enabled) – was it activated shortly after?
+
+4738 (Account Changed) – were flags or passwords modified?
+
+4728 / 4732 / 4756 – was it added to privileged groups (e.g., Administrators, Domain Admins, RDP)?
+
+4624 / 4625 – any subsequent logon attempts using the new account?
+
+If we confirm , that this is an unauthorized creation , we will treat it as potential persistence attempt and we have to keep the account disabled
+Then investigate the creator account and how he got access to the system.
+
+
+
+
