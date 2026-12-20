@@ -82,7 +82,7 @@ Password: `admin12345678910`
 
 
 **6. Configure the Filebeat :** <br>
-**Filebeat** is a lightweight log shipper that acts as a courier between the Wazuh Manager and the Wazuh Indexer. It reads generated alerts from the Manager's log file (alerts.json) and securely sends them to the Indexer so you can search and view them in the Dashboard <br>
+**Filebeat** is a lightweight log shipper that acts as a courier between the Wazuh Manager and the Wazuh Indexer. It reads generated alerts from the Manager's log file (alerts.json) and securely sends them to the Indexer , so you can search and view them in the Dashboard <br>
 <br>
 1.navigate to:  `cd /etc/filebeat/`
 
@@ -134,7 +134,7 @@ Password: `admin12345678910`
  
 4.Open Wazuh dashboard -> Deploy new agent <br>
 5.Select Windows MSI 32/64 bits <br>
-6.Under the server address we want to put our wazuh server : 192.168.0.105 <br>
+6.Under the server address , we want to put our wazuh server : 192.168.0.105 <br>
 7.Assign an agent name: jerry-windows <br>
 
 
@@ -243,7 +243,7 @@ cd C:\\Users\\banan\\Downloads\\Sysmon
 <img width="1532" height="885" alt="sysmon complete" src="https://github.com/user-attachments/assets/f9f9553a-f41d-4381-97a9-b861cba7f98e" />
 <br>
 
-8.Open services and check if sysmon is installed. <br><br>
+8.Open services and check , if sysmon is installed. <br><br>
 
 <img width="1532" height="881" alt="checking sysmon if install" src="https://github.com/user-attachments/assets/33d48ff5-53c4-46a0-a1da-e1bfaf79ae91" />
 
@@ -297,7 +297,7 @@ Modify it to this final version:
 ```
 
 Click save and restart Wazuh agent.<br>
-This confirms that Sysmon data is now flowing into your Wazuh dashboard from your Windows Virutal Machine.
+This confirms , that Sysmon data is now flowing into your Wazuh dashboard from your Windows Virutal Machine.
 
 
 ### Generating sysmon alert
@@ -369,7 +369,7 @@ net localgroup administrators student1 /add  - add student1 to Administrators
 <img width="1532" height="897" alt="cmd prikazy vo Windowse telemetry" src="https://github.com/user-attachments/assets/828dcbe5-668e-4c5b-842c-6c499a3ee37b" />
 
 <br><br>
-Now we are going to check Wazuh dashboard if these events have shown up.<br>
+Now we are going to check Wazuh dashboard , if these events have shown up.<br>
 
 ## EventID: 4726 <br>
 There is a log, that shows us proof of deleting user account.<br>
@@ -614,7 +614,7 @@ This is our final dashboard:
 4.Find the config : 
 `<directories realtime="yes">%PROGRAMDATA%\Microsoft\Windows\Start Menu\Programs\Startup</directories>`
 <br>
-It means it detects when files inside this specific directory are being change.
+It means it detects, when files inside this specific directory are being change.
 <br>
 So we can add our new directory path:
 `<directories realtime="yes">C:\MyCompany</directories>`
@@ -627,7 +627,7 @@ We modify file "Payroll" and save it.
 <br><br>
 
 Lets get to our Wazuh to Windows 10. <br>
-Select File integrity monitoring tab and there is an Event indicating someone modify this file or deleted it.
+Select File integrity monitoring tab and there is an Event indicating , someone modify this file or deleted it.
 
 <br>
 <img width="1917" height="1026" alt="file integrity montior win10 wazuh deleted" src="https://github.com/user-attachments/assets/5eae591e-aa72-44b2-95b2-38de9081d977" />
