@@ -299,6 +299,25 @@ Modify it to this final version:
 Click save and restart Wazuh agent.<br>
 This confirms that Sysmon data is now flowing into your Wazuh dashboard from your Windows Virutal Machine.
 
+
+### Generating sysmon alert
+
+To generate some Sysmon alert , we have to drop an file "payload.exe" to C:\\Users\\banan\\AppData\\Local\\Temp\\
+It is a very common path , where the attackers hide malwares.
+<br>
+<img width="1497" height="812" alt="payload exe" src="https://github.com/user-attachments/assets/5a90d3fc-677c-4abd-b9d7-edf020697457" />
+<br>
+
+The alert triggered in Wazuh: `Executable file dropped in folder commonly used by malware` 
+<br>
+Event ID 4656 (A handle to an object was requested): Logged when a user or process requests access to an object (such as a file, folder, or registry key).
+Useful for detecting unauthorized access attempts to sensitive resources.
+
+
+<img width="1917" height="1027" alt="wazuh payload" src="https://github.com/user-attachments/assets/228502fa-273c-4047-808e-5597f4a4add4" />
+
+<br><br>
+
 ## Step 5: Installing Linux Sysmon
 
 Go to https://github.com/microsoft/Sysmon-Linux/blob/main/INSTALL.md <br>
@@ -558,3 +577,57 @@ Dec 17 23:58:13 ybuntu sshd[3861]: Accepted password for jerry from 192.168.0.10
 <img width="1917" height="1030" alt="suspiciousaccount wazuh" src="https://github.com/user-attachments/assets/c7bed82a-2d5a-441f-b774-909cec77ae96" />
 <img width="1917" height="1030" alt="jerry accepted password wazuh" src="https://github.com/user-attachments/assets/2a419ccf-a378-4ed3-bfe3-45af091f43f5" />
 
+
+
+## Step 6: Creating a dashboard
+We are going to create 2 panels:<br>
+1.Metric <br>
+2.Line chart 
+
+### 1.Metric 
+This is failed Windows Logon <br>
+1.Creating new dashboard. <br>
+2.Select a "create new dashboard". <br>
+3.Next select Metric and source: wazuh-archives* <br>
+
+4.Enter the query: `data.win.system.eventID:4625` 
+<br>
+
+We have 3 count of this eventID <br>
+5.save this. <br>
+
+### 2.Line Chart 
+We want to create an chart with these EventID , how they happened in specific timeframe <br>
+1.Add new panel->Visualization->Line chart <br>
+2.Enter the query: `data.win.system.eventID:("4720"OR"4722"OR"4723"OR"4724"OR"4725"OR"4726"OR"4732"OR"4733"OR"4738")`
+
+This is our final dashboard: 
+
+<img width="1916" height="892" alt="dashboard" src="https://github.com/user-attachments/assets/4e6002d8-a57a-4bab-9827-0ad35965a2d4" />
+
+
+## Step 7: File Integrity Monitoring 
+
+1.Create folder "MyCompany" and File "Payroll" inside this folder <br>
+2.We need to configure File integrity monitoring <br>
+3.Open notepad as an Administrator and open configuration file `ossec.conf` <br>
+4.Find the config : 
+`<directories realtime="yes">%PROGRAMDATA%\Microsoft\Windows\Start Menu\Programs\Startup</directories>`
+<br>
+It means it detects when files inside this specific directory are being change.
+<br>
+So we can add our new directory path:
+`<directories realtime="yes">C:\MyCompany</directories>`
+<br>
+5.Restart Wazuh service to update changes. <br>
+6.To demonstrate generate alert in Wazuh.
+We modify file "Payroll" and save it.
+
+<img width="1671" height="976" alt="file integrity montior win10 ossec" src="https://github.com/user-attachments/assets/8bc0963e-1527-4e96-8f81-8e1d56c4eac5" />
+<br><br>
+
+Lets get to our Wazuh to Windows 10. <br>
+Select File integrity monitoring tab and there is an Event indicating someone modify this file or deleted it.
+
+<br>
+<img width="1917" height="1026" alt="file integrity montior win10 wazuh deleted" src="https://github.com/user-attachments/assets/5eae591e-aa72-44b2-95b2-38de9081d977" />
