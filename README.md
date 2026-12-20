@@ -631,3 +631,54 @@ Select File integrity monitoring tab and there is an Event indicating someone mo
 
 <br>
 <img width="1917" height="1026" alt="file integrity montior win10 wazuh deleted" src="https://github.com/user-attachments/assets/5eae591e-aa72-44b2-95b2-38de9081d977" />
+
+## Step 8: RDP Brute force attack
+
+An RDP brute force  attack is an automated cyberattack that tries large numbers of username/password combinations against a Remote Desktop Protocol (RDP) service (typically TCP port 3389) until it guesses valid credentials.
+
+We want to simulate real brute force attack: 
+1. Use nmap for scanning open ports
+2. Use command: `sudo nmap -sS -T4 -n --open --min-rate 3000 -p- 192.168.0.109`
+
+```xml
+-sS	TCP SYN (half-open) scan – sends SYN, checks for SYN-ACK, then resets. Fast and stealthier; requires root.
+-T4	Aggressive timing – shorter timeouts for faster scans while staying reasonably reliable.
+-n	No DNS resolution – skips reverse DNS lookups to save time.
+--open	Open ports only – hides closed and filtered ports from the output.
+--min-rate 3000	Minimum packet rate – tries to send at least 3,000 packets/sec (may drop accuracy on slow links or firewalls).
+-p-	All ports – scans the full TCP range (1–65535) instead of the default top 1,000.
+
+```
+We can see , that port 3389 is open   
+
+<img width="1477" height="755" alt="ubuntu RDP" src="https://github.com/user-attachments/assets/79bc6d5e-59d9-46a7-b12b-19d2c20b9f00" />
+
+3.We are going to use **Hydra.** <br>
+**Hydra** is a fast, open-source network logon cracker used in cybersecurity to perform online brute-force and dictionary attacks against authentication services.
+<br>
+It works by rapidly sending username and password combinations from wordlists to a target login service (such as SSH, FTP, HTTP forms, SMB, MySQL, or RDP) until it finds valid credentials.
+<br>
+4. Use command `hydra -L usernames.txt -P wordlist.txt -t 4 rdp://192.168.0.109` <br>
+5.Our attack was successful  <br>
+6. We obtain credentials: username=**banan** ; password=**Heslo123** <br>
+7. Next step would be use this credential via RDP to gain unauthorized access.
+
+<img width="1477" height="756" alt="image" src="https://github.com/user-attachments/assets/493c82ec-d7a0-446d-9735-6477c6bc40cf" />
+
+<br><br>
+
+In Wazuh We can see a many failed  login attempts with EventID: 4625
+
+
+
+<br><br>
+<img width="1915" height="1031" alt="wazuh rdp brute force" src="https://github.com/user-attachments/assets/684fc484-c42f-42c4-b9ae-e308a7b1b62a" />
+
+
+<img width="1917" height="1026" alt="image" src="https://github.com/user-attachments/assets/a0661752-a35b-4b7d-8984-9f068a6b4b98" />
+<br><br>
+
+We create a table with sourceIP, DestinationIP and LogonType to demonstrate , these are actually brute force attack.<br> <br>
+Logon Type 3 during a Hydra/RDP test typically indicates a  failed NLA network level authentication, rather than a full interactive RDP session (which usually shows up as Logon Type 10 on success and in certain attempts).
+
+
