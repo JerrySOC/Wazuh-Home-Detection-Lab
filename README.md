@@ -1,9 +1,22 @@
 # Wazuh Home Detection Lab
 <br>
 
-## Objective 
 
-This repository provides guide for deploying and configuring Wazuh (SIEM) to collect and monitor logs, security events, File Integrity Monitoring (FIM), and Sysmon telemetry, as well as to detect and analyze simulated brute-force attacks.
+
+## Objective & Architecture
+
+This repository documents a home SOC detection lab built with **Wazuh (SIEM)** to practice end-to-end log collection, endpoint telemetry, alert triage, and incident investigation. It covers deploying Windows and Linux agents, configuring **Sysmon** and **File Integrity Monitoring (FIM)**, simulating common attack techniques (account manipulation, SSH failures, RDP brute force), and building custom monitoring dashboards.
+
+### Lab Environment Overview
+
+| Role | Operating System | IP Address | Key Services / Purpose |
+| :--- | :--- | :--- | :--- |
+| **Wazuh Manager (SIEM)** | Ubuntu Server 24.04 | `192.168.0.105` | Log ingestion, rule engine, Wazuh Indexer & Dashboard |
+| **Windows Endpoint** | Windows 10 | `192.168.0.109` | Wazuh agent (`jerry-windows`), Sysmon, FIM, RDP target |
+| **Linux Endpoint** | Ubuntu | `192.168.0.107` | Wazuh agent (`jerry-linux`), Sysmon for Linux, SSH target |
+| **Attacker / Host** | Host OS / Kali / Ubuntu | `192.168.0.107` | Running Nmap, Hydra, and SSH/RDP simulation tests |
+
+> **Note on Credentials:** All passwords and lab-specific credentials shown in this documentation have been redacted or represent temporary, isolated virtual machine accounts created strictly for testing purposes.
 
 <br>
 
@@ -686,6 +699,11 @@ In Wazuh We can see a many failed  login attempts with EventID: 4625
 <br><br>
 
 We create a table with sourceIP, DestinationIP and LogonType to demonstrate , these are actually brute force attack.<br> <br>
-Logon Type 3 during a Hydra/RDP test typically indicates a  failed NLA network level authentication, rather than a full interactive RDP session (which usually shows up as Logon Type 10 on success and in certain attempts).
+### Lab Observation: Logon Type 3 vs. Logon Type 10 (RDP Brute Force)
+
+During the Hydra RDP brute-force test, failed authentication attempts (**Event ID 4625**) appeared in Wazuh with **Logon Type 3 (Network)** rather than **Logon Type 10 (RemoteInteractive)**.
+
+* **Why this happened in the lab:** Because **Network Level Authentication (NLA)** is enabled on the target Windows host, Hydra attempts to authenticate over the network before a full interactive RDP session is established. These pre-session authentication failures are commonly logged as **Logon Type 3**.
+* **What to look for during triage:** A high volume of `4625` events with Logon Type 3 (or 10) from a single source IP indicates automated password guessing. To confirm whether the attacker succeeded, correlate those failures with a subsequent **Event ID 4624 (Successful Logon)**—where a full interactive RDP login typically appears as **Logon Type 10**.
 
 
