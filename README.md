@@ -63,7 +63,7 @@ We were using an ssh connection from our Windows host with command:
 ssh jerry@192.168.0.105
 ```
 
-**4. Onpe Wazuh dashboard  :** <br>
+**4. Open Wazuh dashboard  :** <br>
 Visit https://192.168.0.105 <br>
 Input credentials: <br>
 Username: `admin` <br>
@@ -288,7 +288,7 @@ Scroll down and find this setting :<br>
 
 Now you have to find the path to Sysmon in order to modify it.<br>
 Open Event Viewer.<br>
-Open Apllications and services logs/Microsoft-Windows-Sysmon/Operational<br>
+Open Applications and services logs/Microsoft-Windows-Sysmon/Operational<br>
 Click on properties and copy Full Path: Microsoft-Windows-Sysmon/Operational<br>
 
 
