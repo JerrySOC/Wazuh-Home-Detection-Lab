@@ -300,18 +300,25 @@ Click save and restart Wazuh agent.<br>
 This confirms , that Sysmon data is now flowing into your Wazuh dashboard from your Windows Virutal Machine.
 
 
-### Generating sysmon alert
 
-To generate some Sysmon alert , we have to drop an file "payload.exe" to C:\\Users\\banan\\AppData\\Local\\Temp\\
-It is a very common path , where the attackers hide malwares.
+### Generating a Sysmon Alert
+
+To simulate suspicious file-drop activity, an executable file named `payload.exe` was placed in `C:\Users\banan\AppData\Local\Temp\`, a directory frequently abused by malware to stage payloads.
+
+**Triggered Wazuh Alert:** `Executable file dropped in folder commonly used by malware`
+
+* **Primary Telemetry Source:** Sysmon (typically **Event ID 11 – FileCreate**) or Wazuh's File Integrity Monitoring (FIM) detects the creation of the executable inside a high-risk user directory.
+* **Supporting Windows Context (Event ID 4656):** *A handle to an object was requested.* When auditing is enabled, this event provides supporting visibility showing which user or process requested access to the file, folder, or registry key—useful during triage to confirm the actor behind the file interaction.
+
+
+
+
+
 <br>
 <img width="1497" height="812" alt="payload exe" src="https://github.com/user-attachments/assets/5a90d3fc-677c-4abd-b9d7-edf020697457" />
 <br>
 
-The alert triggered in Wazuh: `Executable file dropped in folder commonly used by malware` 
-<br>
-Event ID 4656 (A handle to an object was requested): Logged when a user or process requests access to an object (such as a file, folder, or registry key).
-Useful for detecting unauthorized access attempts to sensitive resources.
+
 
 
 <img width="1917" height="1027" alt="wazuh payload" src="https://github.com/user-attachments/assets/228502fa-273c-4047-808e-5597f4a4add4" />
@@ -346,7 +353,7 @@ wget https://raw.githubusercontent.com/microsoft/MSTIC-Sysmon/refs/heads/main/li
 Install the sysmon using command:
 
 ```bash
-sudo sysmon -i collect -all.xml
+sudo sysmon -i collect-all.xml
 ```
 
 Sysmon logs are going to be located in /var/log directory  under the Syslog
@@ -359,8 +366,8 @@ You can open cmd and write some commands:
 
 ```xml
 net user - lists all users
-net local group - lists group
-net local group Administrators - lists all administrators
+net localgroup - lists group
+net localgroup Administrators - lists all administrators
 net user guest /active:yes - turn on user guest
 net user guest Heslo123 - change password of guest to Heslo123
 net user student1 Heslo1234 /add -   add new user with password 
@@ -530,7 +537,7 @@ Member:
 
 Group:
 	Security ID:		S-1-5-32-545
-	Group Name:		Users
+	Group Name:		Administrators
 	Group Domain:		Builtin
 
 
@@ -579,7 +586,7 @@ Dec 17 23:58:13 ybuntu sshd[3861]: Accepted password for jerry from 192.168.0.10
 
 
 
-## Step 6: Creating a dashboard
+## Step 7: Creating a dashboard
 We are going to create 2 panels:<br>
 1.Metric <br>
 2.Line chart 
@@ -606,7 +613,7 @@ This is our final dashboard:
 <img width="1916" height="892" alt="dashboard" src="https://github.com/user-attachments/assets/4e6002d8-a57a-4bab-9827-0ad35965a2d4" />
 
 
-## Step 7: File Integrity Monitoring 
+## Step 8: File Integrity Monitoring 
 
 1.Create folder "MyCompany" and File "Payroll" inside this folder <br>
 2.We need to configure File integrity monitoring <br>
@@ -632,7 +639,7 @@ Select File integrity monitoring tab and there is an Event indicating , someone 
 <br>
 <img width="1917" height="1026" alt="file integrity montior win10 wazuh deleted" src="https://github.com/user-attachments/assets/5eae591e-aa72-44b2-95b2-38de9081d977" />
 
-## Step 8: RDP Brute force attack
+## Step 9: RDP Brute force attack
 
 An RDP brute force  attack is an automated cyberattack that tries large numbers of username/password combinations against a Remote Desktop Protocol (RDP) service (typically TCP port 3389) until it guesses valid credentials.
 
